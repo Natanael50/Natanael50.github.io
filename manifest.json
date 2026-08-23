@@ -1,0 +1,12 @@
+{
+  "name": "PULSE Agent",
+  "short_name": "PULSE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07080d",
+  "theme_color": "#07080d",
+  "description": "Agente de IA independiente para probar en el teléfono",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

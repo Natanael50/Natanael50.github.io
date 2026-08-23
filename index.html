@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#07080d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="PULSE — agente de IA independiente para probar en el teléfono. Sin laptop." />
+  <title>PULSE · Agente en el teléfono</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button class="icon-btn" id="btnMenu" aria-label="Menú">☰</button>
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <div>
+          <strong>PULSE</strong>
+          <small id="statusLine">agente listo · modo local</small>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnNew" aria-label="Nueva sesión">＋</button>
+    </header>
+
+    <nav class="drawer" id="drawer" hidden>
+      <div class="drawer-head">
+        <h2>PULSE Agent</h2>
+        <p>Independiente. Estilo harness + loop tipo Codex. Hecho para el teléfono.</p>
+      </div>
+      <button class="nav-item active" data-view="chat">Chat del agente</button>
+      <button class="nav-item" data-view="evals">Banco de pruebas</button>
+      <button class="nav-item" data-view="workspace">Workspace</button>
+      <button class="nav-item" data-view="plugins">Plugins / tools</button>
+      <button class="nav-item" data-view="settings">Ajustes API</button>
+      <button class="nav-item" data-view="about">Arquitectura</button>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main id="viewChat" class="view">
+      <section class="feed" id="feed"></section>
+      <form class="composer" id="composer">
+        <div class="chips" id="chips">
+          <button type="button" data-prompt="Crea una función JS que calcule Fibonacci y pruébala.">Fibonacci</button>
+          <button type="button" data-prompt="Escribe un TODO list mínimo en HTML+JS en el workspace.">TODO app</button>
+          <button type="button" data-prompt="Explica tu loop de agente y lista tus tools.">¿Cómo trabajas?</button>
+        </div>
+        <div class="row">
+          <textarea id="input" rows="1" placeholder="Pídele al agente… (voz o teclado)" enterkeyhint="send"></textarea>
+          <button type="button" class="icon-btn" id="btnMic" aria-label="Voz">🎙</button>
+          <button type="submit" class="send" id="btnSend">Enviar</button>
+        </div>
+      </form>
+    </main>
+
+    <main id="viewEvals" class="view" hidden>
+      <section class="pad">
+        <h1>Banco de pruebas</h1>
+        <p class="muted">Evalúa el agente en el teléfono. Cada caso corre el loop completo (plan → tools → verificación).</p>
+        <div id="evalList"></div>
+        <button class="primary full" id="btnRunAll">Correr todas las evals</button>
+        <pre class="log" id="evalLog"></pre>
+      </section>
+    </main>
+
+    <main id="viewWorkspace" class="view" hidden>
+      <section class="pad">
+        <h1>Workspace</h1>
+        <p class="muted">Archivos virtuales del agente (como el sandbox de un coding agent).</p>
+        <div class="filebar">
+          <input id="newPath" placeholder="ruta/archivo.js" />
+          <button class="primary" id="btnAddFile">Crear</button>
+        </div>
+        <ul class="files" id="fileList"></ul>
+        <textarea id="fileEditor" class="editor" spellcheck="false" placeholder="Selecciona un archivo…"></textarea>
+        <button class="ghost full" id="btnSaveFile">Guardar archivo</button>
+      </section>
+    </main>
+
+    <main id="viewPlugins" class="view" hidden>
+      <section class="pad">
+        <h1>Plugins</h1>
+        <p class="muted">Todo es un plugin: como DeepSeek Harness. El núcleo solo orquesta.</p>
+        <div id="pluginList"></div>
+      </section>
+    </main>
+
+    <main id="viewSettings" class="view" hidden>
+      <section class="pad">
+        <h1>Ajustes</h1>
+        <label>Modo
+          <select id="mode">
+            <option value="local">PULSE local (sin API, funciona offline)</option>
+            <option value="openai">OpenAI compatible (tu clave)</option>
+            <option value="deepseek">DeepSeek API</option>
+          </select>
+        </label>
+        <label>Endpoint
+          <input id="endpoint" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label>Modelo
+          <input id="model" placeholder="gpt-4o-mini / deepseek-chat" />
+        </label>
+        <label>API key (solo en este teléfono)
+          <input id="apikey" type="password" autocomplete="off" />
+        </label>
+        <button class="primary full" id="btnSaveSettings">Guardar</button>
+        <p class="muted">La clave nunca se sube a GitHub. Queda en localStorage del teléfono.</p>
+      </section>
+    </main>
+
+    <main id="viewAbout" class="view" hidden>
+      <section class="pad prose">
+        <h1>Arquitectura PULSE</h1>
+        <p>Agente propio, no es un wrapper de Codex ni de DeepSeek Harness. Toma ideas:</p>
+        <ul>
+          <li><strong>Harness / plugins</strong> — tools desacopladas del loop.</li>
+          <li><strong>Codex-style loop</strong> — planificar, llamar tools, observar, repetir, entregar.</li>
+        </ul>
+        <pre class="code">usuario → orquestador
+  → plan
+  → tool_call (write_file, run_js, …)
+  → observación
+  → (hasta 8 pasos)
+  → respuesta final</pre>
+        <p>Corre 100% en el navegador. Instálalo como app (Añadir a inicio) y pruébalo sin laptop.</p>
+      </section>
+    </main>
+  </div>
+  <script src="agent/workspace.js"></script>
+  <script src="agent/plugins.js"></script>
+  <script src="agent/pulse.js"></script>
+  <script src="agent/evals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
